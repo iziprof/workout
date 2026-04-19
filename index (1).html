@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Журнал тренировок</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9;
+      --color-border: #d4d1ca; --color-text: #28251d; --color-text-muted: #66645f;
+      --color-text-inverse: #f9f8f4; --color-primary: #01696f; --color-primary-hover: #0c4e54;
+      --color-success: #437a22; --color-error: #a12c7b;
+      --radius-md: 0.75rem; --radius-lg: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(40,37,29,.06); --shadow-md: 0 8px 24px rgba(40,37,29,.08);
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --font-body: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --content-narrow: 720px;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d;
+      --color-border: #393836; --color-text: #e1dfdb; --color-text-muted: #a7a39d;
+      --color-text-inverse: #171614; --color-primary: #4f98a3; --color-primary-hover: #62aab4;
+      --color-success: #79b95a; --color-error: #df7fbc;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.24); --shadow-md: 0 12px 32px rgba(0,0,0,.34);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base);
+      line-height: 1.5; color: var(--color-text);
+      background: radial-gradient(circle at top, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 30%), var(--color-bg);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .app { max-width: var(--content-narrow); margin: 0 auto; padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-8)); }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { left: var(--space-4); top: var(--space-4); z-index: 20; background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .logo { width: 40px; height: 40px; color: var(--color-primary); }
+    .brand-title { font-size: var(--text-lg); font-weight: 700; }
+    .theme-toggle {
+      min-width: 44px; min-height: 44px; border-radius: var(--radius-full); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      background: var(--color-surface); display: grid; place-items: center; box-shadow: var(--shadow-sm);
+    }
+    .card { background: color-mix(in srgb, var(--color-surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); box-shadow: var(--shadow-md); backdrop-filter: blur(12px); border-radius: var(--radius-lg); padding: var(--space-5); }
+    .section-title { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+    .form-grid { display: grid; gap: var(--space-4); }
+    .field { display: grid; gap: var(--space-2); }
+    .field label { font-size: var(--text-sm); font-weight: 600; }
+    .input, .select, .textarea {
+      width: 100%; min-height: 48px; border-radius: var(--radius-md); border: 1px solid var(--color-border);
+      background: var(--color-surface-2); padding: 0 var(--space-4); outline: none;
+    }
+    .textarea { min-height: 112px; padding: var(--space-3) var(--space-4); resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+    .double { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .actions { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+    .button {
+      min-height: 52px; border: none; border-radius: var(--radius-md); padding: 0 var(--space-5); font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+      transition: transform var(--transition-interactive), background var(--transition-interactive), opacity var(--transition-interactive);
+    }
+    .button:active { transform: translateY(1px) scale(.995); }
+    .button-primary { background: var(--color-primary); color: var(--color-text-inverse); }
+    .button-primary:hover { background: var(--color-primary-hover); }
+    .button-secondary { background: var(--color-surface-2); color: var(--color-text); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); }
+    .message { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); display: none; }
+    .message.show { display: block; }
+    .message.success { background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent); }
+    .message.error { background: color-mix(in srgb, var(--color-error) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-error) 30%, transparent); }
+    @media (max-width: 640px) { .double { grid-template-columns: 1fr; } .app { padding-inline: var(--space-3); } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к форме</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Журнал тренировок">
+        <svg class="logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="8" y="12" width="48" height="40" rx="14" stroke="currentColor" stroke-width="5"/>
+          <path d="M22 32H42" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M16 24H22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M42 24H48" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M16 40H22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M42 40H48" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-title">Журнал тренировок</div>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Переключить тему">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
+
+    <main id="main">
+      <section class="card" aria-labelledby="form-title">
+        <h1 class="section-title" id="form-title">Запись тренировки</h1>
+        <form id="trainingForm" novalidate>
+          <div class="form-grid">
+
+            <div class="double">
+              <div class="field">
+                <label for="date">Дата</label>
+                <input class="input" id="date" name="date" type="date" required />
+              </div>
+              <div class="field">
+                <label for="trainingType">Тип тренировки</label>
+                <select class="select input" id="trainingType" name="trainingType" required>
+                  <option value="">Выбери тип</option>
+                  <option>Силовая</option>
+                  <option>Кардио</option>
+                  <option>Функциональная</option>
+                  <option>Растяжка</option>
+                  <option>Смешанная</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="exercise">Упражнение</label>
+              <input class="input" id="exercise" name="exercise" type="text" placeholder="Например: Жим лежа" required />
+            </div>
+
+            <div class="double">
+              <div class="field">
+                <label for="sets">Подходы</label>
+                <input class="input" id="sets" name="sets" type="number" min="1" step="1" placeholder="4" required />
+              </div>
+              <div class="field">
+                <label for="reps">Повторения</label>
+                <input class="input" id="reps" name="reps" type="number" min="1" step="1" placeholder="10" required />
+              </div>
+            </div>
+
+            <div class="double">
+              <div class="field">
+                <label for="weightKg">Вес (кг)</label>
+                <input class="input" id="weightKg" name="weightKg" type="number" min="0" step="0.1" placeholder="60" />
+              </div>
+              <div class="field">
+                <label for="durationMin">Длительность (мин)</label>
+                <input class="input" id="durationMin" name="durationMin" type="number" min="0" step="1" placeholder="45" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="wellbeing">Самочувствие</label>
+              <select class="select input" id="wellbeing" name="wellbeing" required>
+                <option value="">Выбери состояние</option>
+                <option>Отличное</option>
+                <option>Хорошее</option>
+                <option>Нормальное</option>
+                <option>Усталость</option>
+                <option>Плохое</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="comment">Комментарий</label>
+              <textarea class="textarea" id="comment" name="comment" placeholder="Комментарий"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="button button-primary" type="submit" id="submitBtn">Отправить в таблицу</button>
+            <button class="button button-secondary" type="button" id="fillTodayBtn">Поставить сегодняшнюю дату</button>
+          </div>
+
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const toggle = document.querySelector('[data-theme-toggle]');
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      html.setAttribute('data-theme', theme);
+      const setIcon = () => {
+        toggle.innerHTML = theme === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      };
+      setIcon();
+      toggle.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; html.setAttribute('data-theme', theme); setIcon(); });
+
+      const form = document.getElementById('trainingForm');
+      const msg = document.getElementById('message');
+      const submitBtn = document.getElementById('submitBtn');
+      const fillTodayBtn = document.getElementById('fillTodayBtn');
+      const dateInput = document.getElementById('date');
+      dateInput.value = new Date().toLocaleDateString('en-CA');
+
+      fillTodayBtn.addEventListener('click', () => {
+        dateInput.value = new Date().toLocaleDateString('en-CA');
+        dateInput.focus();
+      });
+
+      function showMessage(type, text) {
+        msg.className = 'message show ' + type;
+        msg.textContent = text;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+
+        const scriptUrl = 'https://script.google.com/macros/s/AKfycbzkYWDc0n0nedWwlZ-vg2CJ5DfL0niFSF2z80Xu65f9ngoLQQGskY35kqmoIZlCi9UnPg/exec';
+
+        const payload = {
+          date: document.getElementById('date').value,
+          trainingType: document.getElementById('trainingType').value,
+          exercise: document.getElementById('exercise').value.trim(),
+          sets: document.getElementById('sets').value,
+          reps: document.getElementById('reps').value,
+          weightKg: document.getElementById('weightKg').value,
+          durationMin: document.getElementById('durationMin').value,
+          wellbeing: document.getElementById('wellbeing').value,
+          comment: document.getElementById('comment').value.trim(),
+          source: 'training-log-webapp'
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '.7';
+        submitBtn.textContent = 'Отправка...';
+        msg.className = 'message';
+        msg.textContent = '';
+
+        try {
+          const response = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          const text = await response.text();
+          let data = {};
+          try { data = JSON.parse(text); } catch (_) {}
+
+          if (!response.ok || data.result !== 'success') {
+            throw new Error(data.message || 'Не удалось записать данные в таблицу.');
+          }
+
+          showMessage('success', 'Готово. Тренировка отправлена в Google Таблицу.');
+          document.getElementById('exercise').value = '';
+          document.getElementById('sets').value = '';
+          document.getElementById('reps').value = '';
+          document.getElementById('weightKg').value = '';
+          document.getElementById('durationMin').value = '';
+          document.getElementById('comment').value = '';
+          document.getElementById('exercise').focus();
+        } catch (error) {
+          showMessage('error', error.message || 'Ошибка отправки. Проверь URL Apps Script и доступ к веб-приложению.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = '1';
+          submitBtn.textContent = 'Отправить в таблицу';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
